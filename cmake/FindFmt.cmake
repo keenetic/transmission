@@ -1,6 +1,6 @@
 add_library(fmt::fmt-header-only INTERFACE IMPORTED)
 
-set(${CMAKE_FIND_PACKAGE_NAME}_INCLUDE "${TR_THIRD_PARTY_SOURCE_DIR}/fmt/include")
+tr_header_library_dir(${CMAKE_FIND_PACKAGE_NAME}_INCLUDE fmt/include fmt/format.h)
 
 target_include_directories(fmt::fmt-header-only
     INTERFACE

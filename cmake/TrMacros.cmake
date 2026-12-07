@@ -1,3 +1,17 @@
+# Use one explicit staging include root when supplied by a package builder.
+# Do not silently fall back to a checkout or host headers in that mode.
+function(tr_header_library_dir OUT BUNDLED_DIR HEADER)
+    if(TR_SYSTEM_HEADER_DIR)
+        set(DIR "${TR_SYSTEM_HEADER_DIR}")
+    else()
+        set(DIR "${TR_THIRD_PARTY_SOURCE_DIR}/${BUNDLED_DIR}")
+    endif()
+    if(NOT EXISTS "${DIR}/${HEADER}")
+        message(FATAL_ERROR "Missing ${HEADER} in ${DIR}")
+    endif()
+    set(${OUT} "${DIR}" PARENT_SCOPE)
+endfunction()
+
 include(CheckFunctionExists)
 include(CheckIncludeFile)
 

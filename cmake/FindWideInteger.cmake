@@ -1,8 +1,10 @@
+tr_header_library_dir(_WideInteger_INCLUDE wide-integer math/wide_integer/uintwide_t.h)
+
 add_library(WideInteger::WideInteger INTERFACE IMPORTED)
 
 target_include_directories(WideInteger::WideInteger
     INTERFACE
-        ${TR_THIRD_PARTY_SOURCE_DIR}/wide-integer)
+        ${_WideInteger_INCLUDE})
 
 set(_INT128_TEST_FILE ${CMAKE_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/CMakeTmp/CheckInt128.c)
 file(WRITE ${_INT128_TEST_FILE}
