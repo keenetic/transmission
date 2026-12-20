@@ -224,6 +224,10 @@ if(POLARSSL_IS_MBEDTLS)
     add_definitions(-DPOLARSSL_IS_MBEDTLS)
 endif()
 
+if(WITH_NDM)
+    add_definitions(-DHAVE_NDM)
+endif()
+
 include_directories(
     ${PROJECT_SOURCE_DIR}
     ${PROJECT_BINARY_DIR}
@@ -272,6 +276,7 @@ target_link_libraries(${TR_NAME}
     ${DHT_LIBRARIES}
     ${UTP_LIBRARIES}
     ${B64_LIBRARIES}
+    ${NDM_LIBRARIES}
     ${LIBINTL_LIBRARY}
     ${LIBM_LIBRARY}
     ${TR_NETWORK_LIBRARIES}

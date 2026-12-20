@@ -4,6 +4,10 @@ if(WITH_SYSTEMD)
     add_definitions(-DUSE_SYSTEMD)
 endif()
 
+if(WITH_FATALSIG)
+    add_definitions(-DHAVE_FATALSIG)
+endif()
+
 include_directories(
     ${CMAKE_SOURCE_DIR}
     ${CURL_INCLUDE_DIRS}
@@ -44,6 +48,10 @@ target_link_libraries(${TR_NAME}-daemon
 if(WITH_SYSTEMD)
     target_include_directories(${TR_NAME}-daemon PRIVATE ${SYSTEMD_INCLUDE_DIRS})
     target_link_libraries(${TR_NAME}-daemon ${SYSTEMD_LIBRARIES})
+endif()
+
+if(WITH_FATALSIG)
+    target_link_libraries(${TR_NAME}-daemon ${FATALSIG_LIBRARIES})
 endif()
 
 foreach(P daemon)

@@ -272,7 +272,7 @@ AC_ARG_WITH([libfatalsig], AS_HELP_STRING([--with-libfatalsig],
             [use_libfatalsig=yes], [use_libfatalsig=no])
 AS_IF([test "x$use_libfatalsig" != "xno"], [
     AC_SEARCH_LIBS([fatalsig_init], [fatalsig],
-        [AC_DEFINE([HAVE_LIBFATALSIG],1,[Use fatal signal backtrace logging])],
+        [AC_DEFINE([HAVE_FATALSIG],1,[Use fatal signal backtrace logging])],
         [AC_MSG_ERROR([libfatalsig support requested, but library not found.])]
     )
 ])

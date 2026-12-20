@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 2.8.12 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.5 FATAL_ERROR)
 project(transmission)
 
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake)
@@ -36,6 +36,8 @@ tr_auto_option(WITH_INOTIFY         "Enable inotify support (on systems that sup
 tr_auto_option(WITH_KQUEUE          "Enable kqueue support (on systems that support it)" AUTO)
 tr_auto_option(WITH_LIBAPPINDICATOR "Use libappindicator in GTK+ client" AUTO)
 tr_auto_option(WITH_SYSTEMD         "Add support for systemd startup notification (on systems that support it)" AUTO)
+tr_auto_option(WITH_NDM             "Use libndm for NDM core integration" OFF)
+tr_auto_option(WITH_FATALSIG        "Use libfatalsig to log a fatal signal backtrace on a crash" OFF)
 
 set(TR_NAME ${PROJECT_NAME})
 
@@ -320,16 +322,8 @@ endif()
 tr_add_external_auto_library(DHT dht dht)
 
 if(ENABLE_UTP)
+    set(UTP_EXTRA_CXX_FLAGS "-fno-exceptions -fno-rtti")
     tr_add_external_auto_library(UTP libutp utp)
-
-    if(UTP_UPSTREAM_TARGET)
-        # Use C++ linker for anything that depends on static libutp
-        # TODO: switch to imported targets for all the dependencies
-        add_library(UTP::UTP STATIC IMPORTED)
-        set_property(TARGET UTP::UTP PROPERTY IMPORTED_LOCATION "${UTP_LIBRARIES}")
-        set_property(TARGET UTP::UTP PROPERTY IMPORTED_LINK_INTERFACE_LANGUAGES "CXX")
-        set(UTP_LIBRARIES UTP::UTP)
-    endif()
 endif()
 
 tr_add_external_auto_library(B64 libb64 b64)
@@ -364,6 +358,32 @@ if(WITH_SYSTEMD)
     tr_get_required_flag(WITH_SYSTEMD SYSTEMD_IS_REQUIRED)
     find_package(SYSTEMD)
     tr_fixup_auto_option(WITH_SYSTEMD SYSTEMD_FOUND SYSTEMD_IS_REQUIRED)
+endif()
+
+if(WITH_NDM)
+    tr_get_required_flag(WITH_NDM NDM_IS_REQUIRED)
+
+    check_library_exists(ndm ndm_core_authenticate "" HAVE_NDM)
+    if(HAVE_NDM)
+        set(NDM_LIBRARIES ndm)
+    elseif(NDM_IS_REQUIRED)
+        message(FATAL_ERROR "NDM core integration requested, but libndm was not found.")
+    endif()
+
+    tr_fixup_auto_option(WITH_NDM HAVE_NDM NDM_IS_REQUIRED)
+endif()
+
+if(WITH_FATALSIG)
+    tr_get_required_flag(WITH_FATALSIG FATALSIG_IS_REQUIRED)
+
+    check_library_exists(fatalsig fatalsig_init "" HAVE_FATALSIG)
+    if(HAVE_FATALSIG)
+        set(FATALSIG_LIBRARIES fatalsig)
+    elseif(FATALSIG_IS_REQUIRED)
+        message(FATAL_ERROR "libfatalsig support requested, but library not found.")
+    endif()
+
+    tr_fixup_auto_option(WITH_FATALSIG HAVE_FATALSIG FATALSIG_IS_REQUIRED)
 endif()
 
 include_directories(${CMAKE_BINARY_DIR})

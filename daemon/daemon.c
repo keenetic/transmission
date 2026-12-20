@@ -21,7 +21,7 @@
 #include <unistd.h> /* getpid */
 #endif
 
-#ifdef HAVE_LIBFATALSIG
+#ifdef HAVE_FATALSIG
 #include <fatalsig.h>
 #endif
 
@@ -915,7 +915,7 @@ int tr_main(int argc, char* argv[])
         return ret;
     }
 
-#ifdef HAVE_LIBFATALSIG
+#ifdef HAVE_FATALSIG
     if (fatalsig_init() != 0)
     {
         printMessage(logfile, TR_LOG_ERROR, MY_NAME, "Failed to setup signal handlers -- exiting.", __FILE__, __LINE__);
